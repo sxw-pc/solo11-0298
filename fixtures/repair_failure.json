@@ -1,0 +1,14 @@
+[
+  {
+    "id": "wrong_anchor",
+    "op": "observe",
+    "data": {
+      "resource": "kiln",
+      "voter": "north",
+      "generation": 2,
+      "anchor": 0,
+      "anchor_hash": "0000",
+      "suffix": []
+    }
+  }
+]

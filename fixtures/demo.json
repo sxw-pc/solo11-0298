@@ -1,0 +1,379 @@
+[
+  {
+    "id": "council",
+    "op": "configure",
+    "data": {
+      "resource": "kiln",
+      "voters": [
+        "north",
+        "south",
+        "west"
+      ],
+      "max_lease": 20
+    }
+  },
+  {
+    "id": "nom1",
+    "op": "nominate",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "holder": "lineA",
+      "start": 1,
+      "stop": 11
+    }
+  },
+  {
+    "id": "n1north",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "voter": "north",
+      "tick": 1,
+      "fingerprint": "78beacb94db2b46f2024260c4302a16748dca9dfbaf97114d3eda64e96892d59"
+    }
+  },
+  {
+    "id": "missing_lease_quorum",
+    "op": "issue",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "tick": 1
+    }
+  },
+  {
+    "id": "n1south",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "voter": "south",
+      "tick": 1,
+      "fingerprint": "78beacb94db2b46f2024260c4302a16748dca9dfbaf97114d3eda64e96892d59"
+    }
+  },
+  {
+    "id": "issue1",
+    "op": "issue",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "tick": 1
+    }
+  },
+  {
+    "id": "storage",
+    "op": "initialize",
+    "data": {
+      "resource": "kiln"
+    }
+  },
+  {
+    "id": "enroll_north",
+    "op": "enroll",
+    "data": {
+      "resource": "kiln",
+      "voter": "north"
+    }
+  },
+  {
+    "id": "enroll_south",
+    "op": "enroll",
+    "data": {
+      "resource": "kiln",
+      "voter": "south"
+    }
+  },
+  {
+    "id": "enroll_west",
+    "op": "enroll",
+    "data": {
+      "resource": "kiln",
+      "voter": "west"
+    }
+  },
+  {
+    "id": "fence1",
+    "op": "fence",
+    "data": {
+      "resource": "kiln",
+      "token": "53468a16110553a07995d9622558586d04ea6fb3af0d801506a72ba9de54d5fa",
+      "holder": "lineA",
+      "tick": 1
+    }
+  },
+  {
+    "id": "batch1",
+    "op": "prepare",
+    "data": {
+      "resource": "kiln",
+      "holder": "lineA",
+      "token": "53468a16110553a07995d9622558586d04ea6fb3af0d801506a72ba9de54d5fa",
+      "tick": 2,
+      "parent": "679b5fdbf17a8218b17f12c1971cc40b22f26639e96304bfb1919e9bce679ab5",
+      "edits": [
+        {
+          "action": "put",
+          "key": "mode",
+          "value": "dry"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vote1north",
+    "op": "write_vote",
+    "data": {
+      "proposal": "batch1",
+      "hash": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "voter": "north",
+      "tick": 2
+    }
+  },
+  {
+    "id": "missing_write_quorum",
+    "op": "commit",
+    "data": {
+      "proposal": "batch1",
+      "tick": 2
+    }
+  },
+  {
+    "id": "vote1south",
+    "op": "write_vote",
+    "data": {
+      "proposal": "batch1",
+      "hash": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "voter": "south",
+      "tick": 3
+    }
+  },
+  {
+    "id": "commit1",
+    "op": "commit",
+    "data": {
+      "proposal": "batch1",
+      "tick": 3
+    }
+  },
+  {
+    "id": "old_batch",
+    "op": "prepare",
+    "data": {
+      "resource": "kiln",
+      "holder": "lineA",
+      "token": "53468a16110553a07995d9622558586d04ea6fb3af0d801506a72ba9de54d5fa",
+      "tick": 4,
+      "parent": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "edits": [
+        {
+          "action": "put",
+          "key": "mode",
+          "value": "heat",
+          "expect": {
+            "value": "dry"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "nom2",
+    "op": "nominate",
+    "data": {
+      "resource": "kiln",
+      "term": 2,
+      "holder": "lineB",
+      "start": 5,
+      "stop": 15
+    }
+  },
+  {
+    "id": "n2north",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 2,
+      "voter": "north",
+      "tick": 5,
+      "fingerprint": "5ea358f6740e63555927afecece7ffbec333811916668ff62d853a8f400f12d8"
+    }
+  },
+  {
+    "id": "n2south",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 2,
+      "voter": "south",
+      "tick": 5,
+      "fingerprint": "5ea358f6740e63555927afecece7ffbec333811916668ff62d853a8f400f12d8"
+    }
+  },
+  {
+    "id": "issue2",
+    "op": "issue",
+    "data": {
+      "resource": "kiln",
+      "term": 2,
+      "tick": 5
+    }
+  },
+  {
+    "id": "superseded",
+    "op": "commit",
+    "data": {
+      "proposal": "old_batch",
+      "tick": 5
+    }
+  },
+  {
+    "id": "fence2",
+    "op": "fence",
+    "data": {
+      "resource": "kiln",
+      "token": "4ee76b64a4a662cac0ea0d03c4054bd6f306831f89bf5bb4676325c415edd71c",
+      "holder": "lineB",
+      "tick": 5
+    }
+  },
+  {
+    "id": "batch2",
+    "op": "prepare",
+    "data": {
+      "resource": "kiln",
+      "holder": "lineB",
+      "token": "4ee76b64a4a662cac0ea0d03c4054bd6f306831f89bf5bb4676325c415edd71c",
+      "tick": 6,
+      "parent": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "edits": [
+        {
+          "action": "put",
+          "key": "mode",
+          "value": "heat",
+          "expect": {
+            "value": "dry"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "vote2north",
+    "op": "write_vote",
+    "data": {
+      "proposal": "batch2",
+      "hash": "c9781828e0bdbac90e5c3df5186bfec17b6728b508bf4964c2c173438c14fd24",
+      "voter": "north",
+      "tick": 6
+    }
+  },
+  {
+    "id": "lagging_vote",
+    "op": "write_vote",
+    "data": {
+      "proposal": "batch2",
+      "hash": "c9781828e0bdbac90e5c3df5186bfec17b6728b508bf4964c2c173438c14fd24",
+      "voter": "west",
+      "tick": 6
+    }
+  },
+  {
+    "id": "observe_fork",
+    "op": "observe",
+    "data": {
+      "resource": "kiln",
+      "voter": "west",
+      "generation": 1,
+      "anchor": 0,
+      "anchor_hash": "679b5fdbf17a8218b17f12c1971cc40b22f26639e96304bfb1919e9bce679ab5",
+      "suffix": [
+        {
+          "resource": "kiln",
+          "index": 1,
+          "parent": "679b5fdbf17a8218b17f12c1971cc40b22f26639e96304bfb1919e9bce679ab5",
+          "term": 1,
+          "proposal": "batch1",
+          "edits": [
+            {
+              "action": "put",
+              "key": "mode",
+              "value": "dry"
+            }
+          ]
+        },
+        {
+          "resource": "kiln",
+          "index": 2,
+          "parent": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+          "term": 1,
+          "proposal": "detached",
+          "edits": [
+            {
+              "action": "put",
+              "key": "mode",
+              "value": "cool"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "plan_fork",
+    "op": "plan_repair",
+    "data": {
+      "observation": "observe_fork"
+    }
+  },
+  {
+    "id": "bad_install",
+    "op": "install_repair",
+    "data": {
+      "plan": "plan_fork",
+      "voter": "west",
+      "hash": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "image": {
+        "mode": "cool"
+      },
+      "discarded": [
+        "58c201f523ad9be6ccb45aa469e32a1484c2efc8a5467491b18e4a163b7ae88c"
+      ]
+    }
+  },
+  {
+    "id": "install_fork",
+    "op": "install_repair",
+    "data": {
+      "plan": "plan_fork",
+      "voter": "west",
+      "hash": "6c056b9fc4cfd8386711de6cd2a1e2b61d88fc724b1c0f984e3eff2446d8ab06",
+      "image": {
+        "mode": "dry"
+      },
+      "discarded": [
+        "58c201f523ad9be6ccb45aa469e32a1484c2efc8a5467491b18e4a163b7ae88c"
+      ]
+    }
+  },
+  {
+    "id": "vote2west",
+    "op": "write_vote",
+    "data": {
+      "proposal": "batch2",
+      "hash": "c9781828e0bdbac90e5c3df5186bfec17b6728b508bf4964c2c173438c14fd24",
+      "voter": "west",
+      "tick": 6
+    }
+  },
+  {
+    "id": "commit2",
+    "op": "commit",
+    "data": {
+      "proposal": "batch2",
+      "tick": 6
+    }
+  }
+]

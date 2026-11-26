@@ -1,0 +1,9 @@
+[
+  {
+    "id": "storage",
+    "op": "initialize",
+    "data": {
+      "resource": "kiln"
+    }
+  }
+]

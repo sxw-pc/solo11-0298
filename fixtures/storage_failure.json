@@ -1,0 +1,12 @@
+[
+  {
+    "id": "without_fence",
+    "op": "fence",
+    "data": {
+      "resource": "kiln",
+      "token": "bad",
+      "holder": "lineA",
+      "tick": 1
+    }
+  }
+]

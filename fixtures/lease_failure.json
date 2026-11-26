@@ -1,0 +1,13 @@
+[
+  {
+    "id": "bad_term",
+    "op": "nominate",
+    "data": {
+      "resource": "kiln",
+      "term": 2,
+      "holder": "x",
+      "start": 10,
+      "stop": 40
+    }
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "council",
+    "op": "configure",
+    "data": {
+      "resource": "kiln",
+      "voters": [
+        "north",
+        "south",
+        "west"
+      ],
+      "max_lease": 20
+    }
+  },
+  {
+    "id": "nom1",
+    "op": "nominate",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "holder": "lineA",
+      "start": 1,
+      "stop": 11
+    }
+  },
+  {
+    "id": "n1north",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "voter": "north",
+      "tick": 1,
+      "fingerprint": "78beacb94db2b46f2024260c4302a16748dca9dfbaf97114d3eda64e96892d59"
+    }
+  },
+  {
+    "id": "n1south",
+    "op": "promise",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "voter": "south",
+      "tick": 1,
+      "fingerprint": "78beacb94db2b46f2024260c4302a16748dca9dfbaf97114d3eda64e96892d59"
+    }
+  },
+  {
+    "id": "issue1",
+    "op": "issue",
+    "data": {
+      "resource": "kiln",
+      "term": 1,
+      "tick": 1
+    }
+  }
+]

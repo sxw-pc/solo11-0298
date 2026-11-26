@@ -1,0 +1,40 @@
+[
+  {
+    "id": "enroll_north",
+    "op": "enroll",
+    "data": {
+      "resource": "kiln",
+      "voter": "north"
+    }
+  },
+  {
+    "id": "present_genesis",
+    "op": "observe",
+    "data": {
+      "resource": "kiln",
+      "voter": "north",
+      "generation": 1,
+      "anchor": 0,
+      "anchor_hash": "679b5fdbf17a8218b17f12c1971cc40b22f26639e96304bfb1919e9bce679ab5",
+      "suffix": []
+    }
+  },
+  {
+    "id": "genesis_plan",
+    "op": "plan_repair",
+    "data": {
+      "observation": "present_genesis"
+    }
+  },
+  {
+    "id": "install_genesis",
+    "op": "install_repair",
+    "data": {
+      "plan": "genesis_plan",
+      "voter": "north",
+      "hash": "679b5fdbf17a8218b17f12c1971cc40b22f26639e96304bfb1919e9bce679ab5",
+      "image": {},
+      "discarded": []
+    }
+  }
+]
