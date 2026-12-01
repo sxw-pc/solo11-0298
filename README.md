@@ -37,6 +37,35 @@ python -B -m epoch_fence --db node.sqlite repair fixtures/repair_normal.json
 
 `plan_repair` 固定共同检查点、需要丢弃的后缀和规范重放序列。`install_repair` 需要匹配目标头、最终镜像和丢弃清单；新头或新副本代会使旧计划失效。不能通过提交分叉写入来“合并”规范历史。演示中 west 带有离线的 `cool` 分叉，错误镜像使首次接回拒绝。修到 `dry` 后 west 才可参与当前纪元写入，下一帧由 north/west 确认，将规范镜像改为 `heat`。
 
+## 单资源调拨卷宗
+
+同一个 SQLite 日志可记录多个窑炉，`audit` 会对全部原始收据逐条 `apply`。
+`epoch_fence/dossier.py` 为单个资源导出可独立开卷的调拨卷宗：归属不靠
+`data.resource` 单字段筛选（`write_vote`/`commit` 只绑定提案号，
+`plan_repair`/`install_repair` 只绑定观察与旧计划），而是沿
+`vote/commit → prepare(提案)`、`plan_repair → observe`、
+`install_repair → plan_repair → observe` 的收据身份链做闭合归因，因此
+`vote1north`、`vote1south` 这类无资源字段的真实计入票不会漏掉，其他资源的
+无资源字段收据也不会被盲加。
+
+`export_dossier(journal, "kiln", cut_receipt="commit2")` 从源库 journal 读取
+原始收据与已保存决定，产出带清单摘要的卷宗（可 `write_dossier`/`read_dossier`
+落盘）；`open_dossier(dossier, path)` 在空库中仍通过真实
+`Journal.apply` 按序重演切片（demo 的 kiln 闭合恰为 32 笔，<= 36 次事件），
+逐张比对原决定并校验指定切点的多数提交与副本接回历史；引用悬空或归属未证时
+在重演后抛 `ClosureFailure`，不能凭最终镜像放行。
+
+卷宗之上有两种互不可用的签名卷：`issue_scroll(dossier, "execution",
+{"ops":..., "receiving":...})`（运维组+收货站）经 `open_scroll` 送入开卷口后
+可 `trial_write` 完成一次合规 fencing 试写并提交（prepare+两张合格副本票+
+commit）；`issue_scroll(..., "inspection", {"custodian":..., "reviewer":...})`
+（保管方+复核员）只能 `inspection_report()` 逐张复验历史收据，`trial_write`
+以 `ScrollAuthorization` 拒绝。把失败修复收据换成无可定位目标的旧拒绝时，
+执行卷因 `AttributionUnproven` 不能活化，查验卷仍保留该旧拒绝的原始决定并
+标注 `attribution="unproven"`。完整验收见
+`tests/test_resource_dossier.py`（用 `CountingJournal` 与类级
+`Journal.apply` 计数分别计量归属不明、可开卷、试写与整库审计）。
+
 ## 运行边界
 
 这是依照收据顺序运行的单机模型。成员和资源标识来自合成输入，摘要用于绑定而非认证。业务时间是输入中的有界整数刻度。SQLite 保存应用态和收据。这里模拟法定人数规则与副本资格，使用固定成员表和完整资源日志。恢复证明来自外部副本的本地模拟报告，审计信任原始收据。
