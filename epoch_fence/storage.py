@@ -31,11 +31,41 @@ CREATE TABLE IF NOT EXISTS committed_frames (
     parent TEXT NOT NULL, hash TEXT NOT NULL, frame TEXT NOT NULL, voters TEXT NOT NULL, receipt TEXT NOT NULL,
     PRIMARY KEY(resource,idx)
 );
+CREATE TABLE IF NOT EXISTS field_names (
+    resource TEXT REFERENCES stores(resource), name TEXT, field TEXT NOT NULL, receipt TEXT NOT NULL,
+    PRIMARY KEY(resource,name)
+);
 """
 
 
 def store(db, resource):
     return one(db, "SELECT * FROM stores WHERE resource=?", (text(resource),), "unknown_store")
+
+
+def resolve(db, resource, name):
+    row = db.execute("SELECT field FROM field_names WHERE resource=? AND name=?",
+                     (resource, name)).fetchone()
+    # A name never handed over still denotes the field born under that spelling.
+    return row["field"] if row is not None else name
+
+
+def resolve_edits(db, resource, value):
+    """Bind each edit's spelling to its logical field at preparation time.
+
+    The resolved identity is frozen into the frame as `field` whenever it differs
+    from the spelling, so votes, commits and later replays never re-resolve names.
+    """
+    if not isinstance(value, list):
+        return value
+    resolved = []
+    for edit in value:
+        if isinstance(edit, dict) and isinstance(edit.get("key"), str):
+            require("field" not in edit, "invalid_edit_fields")
+            field = resolve(db, resource, edit["key"])
+            if field != edit["key"]:
+                edit = {**edit, "field": field}
+        resolved.append(edit)
+    return resolved
 
 
 def initialize(db, body, receipt):
@@ -69,13 +99,50 @@ def admission(db, current, token, holder, tick):
     return lease
 
 
+def handoff(db, body, receipt):
+    """Hand a field name over: bind `to` to the field currently named `from`.
+
+    mode "compatible" keeps the old spelling bound to the same field, so both
+    panels address one logical field; mode "reclaim" immediately rebinds the old
+    spelling to a fresh logical field named by `field`. Already prepared or
+    committed frames keep the identities frozen into them.
+    """
+    current = store(db, body["resource"])
+    resource = current["resource"]
+    tick = integer(body["tick"])
+    admission(db, current, body["token"], body["holder"], tick)
+    old, new = text(body["from"]), text(body["to"])
+    mode = text(body["mode"])
+    require(mode in ("compatible", "reclaim"), "invalid_handoff_mode", mode=mode)
+    require(old != new, "invalid_handoff", name=old)
+    identity = resolve(db, resource, old)
+    require(db.execute("SELECT 1 FROM field_names WHERE resource=? AND name=?",
+                       (resource, new)).fetchone() is None, "handoff_name_conflict", name=new)
+    field = None
+    if mode == "reclaim":
+        field = text(body["field"])
+        taken = db.execute("SELECT 1 FROM field_names WHERE resource=? AND (name=? OR field=?)",
+                           (resource, field, field)).fetchone()
+        require(field != identity and field != new and taken is None, "handoff_field_conflict", field=field)
+    else:
+        require("field" not in body, "invalid_handoff_fields")
+    db.execute("INSERT INTO field_names VALUES (?,?,?,?)", (resource, new, identity, receipt))
+    if field is not None:
+        db.execute("INSERT OR REPLACE INTO field_names VALUES (?,?,?,?)", (resource, old, field, receipt))
+    db.execute("UPDATE stores SET clock=? WHERE resource=?", (tick, resource))
+    result = {"status": "field_handoff_recorded", "mode": mode, "from": old, "to": new, "field": identity}
+    if field is not None:
+        result["released"] = {"name": old, "field": field}
+    return result
+
+
 def prepare(db, body, receipt):
     current = store(db, body["resource"])
     resource = current["resource"]
     tick = integer(body["tick"])
     lease = admission(db, current, body["token"], body["holder"], tick)
     require(body["parent"] == current["hash"], "write_parent_mismatch")
-    operations = chain.edits(body["edits"])
+    operations = chain.edits(resolve_edits(db, resource, body["edits"]))
     chain.change(json.loads(current["image"]), operations)
     index = integer(current["idx"] + 1, 1)
     frame = chain.frame(resource, index, current["hash"], lease["term"], receipt, operations)
@@ -143,4 +210,5 @@ def commit(db, body, receipt):
             "image": digest(state)}
 
 
-ACTIONS = {"initialize": initialize, "fence": install_fence, "prepare": prepare, "write_vote": vote, "commit": commit}
+ACTIONS = {"initialize": initialize, "fence": install_fence, "handoff": handoff,
+           "prepare": prepare, "write_vote": vote, "commit": commit}

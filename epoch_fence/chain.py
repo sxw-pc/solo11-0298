@@ -9,21 +9,31 @@ def genesis(resource):
     return digest(["resource_genesis", resource])
 
 
+def identity(edit):
+    """Logical field an edit applies to: its recorded identity, else its spelling."""
+    return edit.get("field", edit["key"])
+
+
 def edits(value):
     require(isinstance(value, list) and 0 < len(value) <= 64, "invalid_edits")
-    seen, normalized = set(), []
+    keys, fields, normalized = set(), set(), []
     for edit in value:
         require(isinstance(edit, dict), "invalid_edit")
         key = text(edit["key"])
-        require(key not in seen, "duplicate_edit_key", key=key)
-        seen.add(key)
+        if "field" in edit:
+            text(edit["field"])
+        field = identity(edit)
+        # Spellings and resolved identities share one edit-conflict domain.
+        require(key not in keys and field not in fields, "duplicate_edit_key", key=key)
+        keys.add(key)
+        fields.add(field)
         op = edit["action"]
-        keys = {"key", "action"}
+        allowed = {"key", "action"}
         if op == "put":
-            keys.add("value")
+            allowed.add("value")
         else:
             require(op == "remove", "unknown_edit_action")
-        require(keys <= edit.keys() <= keys | {"expect"}, "invalid_edit_fields")
+        require(allowed <= edit.keys() <= allowed | {"expect", "field"}, "invalid_edit_fields")
         if "expect" in edit:
             expectation = edit["expect"]
             require(isinstance(expectation, dict) and (set(expectation) == {"value"} or
@@ -38,16 +48,16 @@ def change(state, operations):
 
     result = dict(state)
     for edit in operations:
-        key = edit["key"]
+        field = identity(edit)
         if "expect" in edit:
             expectation = edit["expect"]
-            matches = (key not in state if "absent" in expectation else
-                       key in state and encode(state[key]) == encode(expectation["value"]))
-            require(matches, "edit_precondition_failed", key=key)
+            matches = (field not in state if "absent" in expectation else
+                       field in state and encode(state[field]) == encode(expectation["value"]))
+            require(matches, "edit_precondition_failed", key=edit["key"])
         if edit["action"] == "put":
-            result[key] = edit["value"]
+            result[field] = edit["value"]
         else:
-            result.pop(key, None)
+            result.pop(field, None)
     return result
 
 
