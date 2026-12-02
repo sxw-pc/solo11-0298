@@ -63,7 +63,7 @@ def observe(db, body, receipt):
     branch = []
     for index, candidate in enumerate(entries, anchor + 1):
         frame = chain.parse_frame(candidate, resource, index, parent, prior_term)
-        state = chain.change(state, frame["edits"])
+        state = chain.apply_frame(state, frame)
         parent, prior_term = digest(frame), frame["term"]
         branch.append({"frame": frame, "hash": parent})
         if common == index - 1 and index <= len(canonical) and canonical[index - 1]["hash"] == parent:

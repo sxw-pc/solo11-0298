@@ -31,6 +31,16 @@ python -B -m epoch_fence --db node.sqlite repair fixtures/repair_normal.json
 
 `write_vote` 必须绑定 `proposal` 和帧 `hash`。副本须在写入成员表内、位于同一父检查点、具有当前副本代。`commit` 重新检查租约、栅栏、父检查点和可计入的写入票，在同一事务推进规范头、物化镜像和参与表决的副本，废弃同序号的其他提案。租约票不能充当写入票。
 
+## 条件合帧
+
+同一槽上的多张编辑工单可能相互实现前置条件（工单 A 要求 `x` 缺失并置 `x=1`，B 要求 `x=1` 并置 `y=7`），也可能互斥（C 同样要求 `x` 缺失并置 `x=2`）。普通 `prepare` 帧的所有 `expect` 都对帧首同一镜像做原子比较，无法把一串带中间状态的独立意图拼进一次多数提交。
+
+`compound_plan` 以当前规范头镜像为唯一初态，枚举可串行的有序工单组，返回全部可行链、极大（即不可支配）选项、按 `purpose` 归并的目的方案、可作首步的工单以及两两冲突与方向；它只做分析，不建提案、不消耗规范位置。
+
+`compound_prepare` 是操作员的实际合帧入口，仍走原写入栅栏：核对当前租约令牌、持有人、时刻与精确 `parent`。载荷 `orders` 是有序工单列表，每项为 `{"id": "A", "edits": [...], "purpose": "calibration"?}`；每张工单的前置条件按前序工单落出的**真实中间镜像**判定，编辑的 `expect` 除 `{"absent": true}`/`{"value": ...}` 外还可用 `{"key": "x", "value": 1}` 守卫另一个字段（工单级 `expect` 同理，须带 `key`）。整组被冻结为一个 `kind: "compound"` 的不可变帧，帧摘要即提案 `hash`；之后仍用原 `write_vote` 对该 hash 独立写票、原 `commit` 按严格多数提交。一次合帧只推进一个规范序号，物化镜像为整组终态；投票按 `proposal` 与帧 hash 绑定，旧单帧的票永远不能充当新合帧的票。
+
+`compound_receipts`（别名 `compound_trace`、`compound_inspect`、`compound_status`、`get_compound`）从不可变合帧与规范历史重放，按当时顺序返回每张工单的 `before`/`after` 中间镜像和决定；重开数据库、或后续合法帧把字段改成别的值，都不会改写这些回执。同一收据重试由事务日志幂等返回原结果，不新增规范位置。修复分支的 `observe`、`plan_repair`、`install_repair` 经 `chain.apply_frame` 用同一套中间状态语义重放合帧，得到与规范帧相同的镜像。回归测试见 `tests/test_conditional_compound_write.py`。
+
 ## 分支接回
 
 `enroll` 为成员建立副本记录。`observe` 绑定新副本代、`anchor`、`anchor_hash` 和有序 `suffix`。从规范锚点恢复镜像并逐帧校验父摘要、序号、纪元和前置条件。比较后缀寻找最后共同检查点，分类为 current、lagging 或 diverged。即使提交的检查点恰好一致，更换副本代也使该成员原写入票失效。
